@@ -7,7 +7,9 @@
 - `functions/api/login.js` — проверка общего пароля на сервере.
 - `functions/api/private.js` — закрытый контент выдаётся только при валидной сессии.
 - `functions/_auth.js` — HMAC-подпись сессии, HttpOnly/Secure/SameSite cookie.
+- `_headers` — CSP и дополнительные защитные HTTP-заголовки.
 - Ограничение неудачных попыток: до 10 на IP за 15 минут через KV.
+- Пароль должен быть длиной 12–128 символов; проверка выполняется только сервером.
 
 ## Настройка Cloudflare (обязательна один раз)
 1. Создать Pages project из этого GitHub-репозитория, production branch: `main`, build command пустая, output directory `/`.
