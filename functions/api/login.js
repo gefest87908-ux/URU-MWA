@@ -11,9 +11,12 @@ export async function onRequestPost({ request, env }) {
   const key = "login:" + ip;
   const attempts = Number(await env.AUTH_KV.get(key) || "0");
   if (attempts >= 10) return json({ error: "Слишком много попыток" }, 429, { "Retry-After": "900" });
+  const origin = request.headers.get("Origin");
+  if (origin && origin !== new URL(request.url).origin) return json({ error: "Запрос отклонён" }, 403);
   let body;
   try { body = await request.json(); } catch { return json({ error: "Некорректный запрос" }, 400); }
-  if (!safeEqual(body?.password, env.ACCESS_PASSWORD)) {
+  if (typeof body?.password !== "string" || body.password.length < 12 || body.password.length > 128) return json({ error: "Пароль должен содержать от 12 до 128 символов" }, 400);
+  if (!safeEqual(body.password, env.ACCESS_PASSWORD)) {
     await env.AUTH_KV.put(key, String(attempts + 1), { expirationTtl: 900 });
     return json({ error: "Неверный код" }, 401);
   }
