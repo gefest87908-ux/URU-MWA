@@ -238,9 +238,9 @@ footer{border-top:1px solid var(--line);padding:18px 0 28px;color:#77828b;font:1
   <button class="close-x" id="closeModal" aria-label="Закрыть">×</button>
   <div>SECURE CHANNEL // AUTHORIZATION REQUIRED</div>
   <h2 id="authTitle">Подтверждение допуска</h2>
-  <p>Введите четырёхзначный код доступа для открытия закрытой части соглашения.</p>
+  <p>Введите пароль доступа для открытия закрытой части соглашения.</p>
   <form id="authForm">
-   <input class="code-input" id="accessCode" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••" aria-label="Код доступа">
+   <input class="code-input" id="accessCode" type="password" inputmode="numeric" maxlength="128" autocomplete="current-password" placeholder="••••••••••••" aria-label="Пароль доступа">
    <div class="error" id="errorMsg"></div>
    <div class="dialog-actions"><button type="button" id="cancelBtn">ОТМЕНА</button><button class="submit" type="submit">ПОДТВЕРДИТЬ</button></div>
   </form>
