@@ -229,14 +229,7 @@ footer{border-top:1px solid var(--line);padding:18px 0 28px;color:#77828b;font:1
    <article class="clause"><div class="num">04</div><div><h3>Конфиденциальность</h3><p>Стороны обязуются не раскрывать третьим лицам сведения, обозначенные как закрытые, без предварительного согласия другой стороны.</p></div></article>
    <article class="clause"><div class="num">05</div><div><h3>Обязательная взаимопомощь и ненападение</h3><p>Обе стороны обязуются оказывать друг другу необходимую поддержку в достижении общих целей и не совершать действий, направленных во вред партнёру. Запрещаются нападения, избиения, убийства, намеренное причинение вреда личному составу, имуществу и интересам другой стороны. Разногласия должны решаться путём переговоров; стороны обязуются сохранять взаимное уважение, действовать согласованно и не препятствовать выполнению совместных задач.</p></div></article>
   </section>
-  <section class="closed" id="closedTerms">
-   <div class="closed-head"><h2>Закрытые условия контракта</h2><span class="confidential">CONFIDENTIAL // LEVEL 04</span></div>
-   <article class="private-clause"><h3>06 // Специальные обязательства</h3><p>Стороны согласовывают отдельный перечень специальных обязательств и назначают ответственных представителей. Содержание и объём обязательств фиксируются в приложении, подтверждённом обеими сторонами.</p></article>
-   <article class="private-clause"><h3>07 // Ресурсное обеспечение</h3><p>Порядок предоставления ресурсов, комплектующих, материалов и иных согласованных средств определяется отдельной спецификацией. Любые изменения спецификации требуют подтверждения обеих сторон.</p></article>
-   <article class="private-clause"><h3>08 // Порядок расчётов</h3><p>Финансовые условия, компенсации, взаимозачёты и предельные объёмы расходов устанавливаются в закрытом приложении к соглашению и не подлежат разглашению.</p></article>
-   <article class="private-clause"><h3>09 // Приоритет и ответственность</h3><p>При возникновении противоречий стороны проводят закрытые консультации. До согласования решения действуют ранее утверждённые условия, если стороны письменно не установили иное.</p></article>
-   <article class="private-clause"><h3>10 // Протокол закрытого взаимодействия</h3><p>Перечень контактных лиц, каналы связи, порядок подтверждения запросов и правила обращения с закрытыми материалами определяются отдельным протоколом.</p></article>
-  </section>
+  <section class="closed" id="closedTerms"><div id="privateContent"></div></section>
  </div>
  <footer><span>UNITED RAIDERS UNION × MWA</span><span>SECURE DOCUMENT TERMINAL // REV. 1.0</span><span>UNAUTHORIZED DISCLOSURE PROHIBITED</span></footer>
 </main>
@@ -258,6 +251,7 @@ const modal=document.getElementById('authModal');
 const input=document.getElementById('accessCode');
 const closed=document.getElementById('closedTerms');
 const error=document.getElementById('errorMsg');
+const privateContent=document.getElementById('privateContent');
 function openModal(){modal.classList.add('open');error.textContent='';input.value='';setTimeout(()=>input.focus(),80)}
 function closeModal(){modal.classList.remove('open')}
 document.getElementById('openAccess').addEventListener('click',openModal);
@@ -265,19 +259,26 @@ document.getElementById('closeModal').addEventListener('click',closeModal);
 document.getElementById('cancelBtn').addEventListener('click',closeModal);
 modal.addEventListener('click',e=>{if(e.target===modal)closeModal()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
-document.getElementById('authForm').addEventListener('submit',e=>{
+document.getElementById('authForm').addEventListener('submit',async e=>{
  e.preventDefault();
- if(input.value==='4242'){
+ const submit=e.submitter;
+ if(submit)submit.disabled=true;
+ error.textContent='ПРОВЕРКА ДОСТУПА...';
+ try{
+  const login=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({password:input.value})});
+  if(!login.ok)throw new Error(login.status===429?'СЛИШКОМ МНОГО ПОПЫТОК. ПОВТОРИТЕ ПОЗЖЕ':'ОШИБКА АВТОРИЗАЦИИ // НЕВЕРНЫЙ КОД');
+  const response=await fetch('/api/private',{credentials:'same-origin',cache:'no-store'});
+  if(!response.ok)throw new Error('СЕАНС НЕ ПОДТВЕРЖДЁН');
+  privateContent.innerHTML=await response.text();
   closeModal();closed.classList.add('show');
-  document.getElementById('openAccess').textContent='✓ ДОСТУП ОТКРЫТ';
-  document.getElementById('openAccess').disabled=true;
+  const button=document.getElementById('openAccess');
+  button.textContent='✓ ДОСТУП ОТКРЫТ';button.disabled=true;
   closed.scrollIntoView({behavior:'smooth',block:'start'});
- }else{
-  error.textContent='ОШИБКА АВТОРИЗАЦИИ // НЕВЕРНЫЙ КОД';
+ }catch(err){
+  error.textContent=err.message||'ОШИБКА СОЕДИНЕНИЯ';
   input.value='';input.focus();
- }
-});
-</script>
+ }finally{if(submit)submit.disabled=false}
+});</script>
 
 <script>
 (()=>{
