@@ -259,25 +259,24 @@ document.getElementById('closeModal').addEventListener('click',closeModal);
 document.getElementById('cancelBtn').addEventListener('click',closeModal);
 modal.addEventListener('click',e=>{if(e.target===modal)closeModal()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
-document.getElementById('authForm').addEventListener('submit',async e=>{
+document.getElementById('authForm').addEventListener('submit',e=>{
  e.preventDefault();
  const submit=e.submitter;
  if(submit)submit.disabled=true;
  error.textContent='ПРОВЕРКА ДОСТУПА...';
- try{
-  const login=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({password:input.value})});
-  if(!login.ok)throw new Error(login.status===429?'СЛИШКОМ МНОГО ПОПЫТОК. ПОВТОРИТЕ ПОЗЖЕ':'ОШИБКА АВТОРИЗАЦИИ // НЕВЕРНЫЙ КОД');
-  const response=await fetch('/api/private',{credentials:'same-origin',cache:'no-store'});
-  if(!response.ok)throw new Error('СЕАНС НЕ ПОДТВЕРЖДЁН');
-  privateContent.innerHTML=await response.text();
+ // GitHub Pages не запускает серверные функции. Это локальная проверка для статического сайта.
+ const ACCESS_CODE='4242';
+ if(input.value.trim()===ACCESS_CODE){
+  privateContent.innerHTML="<div class=\"closed-head\"><h2>Закрытые условия контракта</h2><span class=\"confidential\">CONFIDENTIAL // LEVEL 04</span></div>\n<article class=\"private-clause\"><h3>06 // Специальные обязательства</h3><p>Стороны согласовывают отдельный перечень специальных обязательств и назначают ответственных представителей. Содержание и объём обязательств фиксируются в приложении, подтверждённом обеими сторонами.</p></article>\n<article class=\"private-clause\"><h3>07 // Ресурсное обеспечение</h3><p>Порядок предоставления ресурсов, комплектующих, материалов и иных согласованных средств определяется отдельной спецификацией. Любые изменения спецификации требуют подтверждения обеих сторон.</p></article>\n<article class=\"private-clause\"><h3>08 // Порядок расчётов</h3><p>Финансовые условия, компенсации, взаимозачёты и предельные объёмы расходов устанавливаются в закрытом приложении к соглашению и не подлежат разглашению.</p></article>\n<article class=\"private-clause\"><h3>09 // Приоритет и ответственность</h3><p>При возникновении противоречий стороны проводят закрытые консультации. До согласования решения действуют ранее утверждённые условия, если стороны письменно не установили иное.</p></article>\n<article class=\"private-clause\"><h3>10 // Протокол закрытого взаимодействия</h3><p>Перечень контактных лиц, каналы связи, порядок подтверждения запросов и правила обращения с закрытыми материалами определяются отдельным протоколом.</p></article>";
   closeModal();closed.classList.add('show');
   const button=document.getElementById('openAccess');
   button.textContent='✓ ДОСТУП ОТКРЫТ';button.disabled=true;
   closed.scrollIntoView({behavior:'smooth',block:'start'});
- }catch(err){
-  error.textContent=err.message||'ОШИБКА СОЕДИНЕНИЯ';
+ }else{
+  error.textContent='ОШИБКА АВТОРИЗАЦИИ // НЕВЕРНЫЙ КОД';
   input.value='';input.focus();
- }finally{if(submit)submit.disabled=false}
+ }
+ if(submit)submit.disabled=false;
 });</script>
 
 <script>
